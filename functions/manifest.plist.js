@@ -11,7 +11,8 @@ export async function onRequest(context) {
     const asset = data.assets && data.assets[0];
     if (!asset) throw new Error('No asset on latest release');
 
-    const ipaUrl = asset.browser_download_url;
+    const origin = new URL(context.request.url).origin;
+    const ipaUrl = `${origin}/app.ipa`;
     const version = (data.tag_name || '').replace(/^v/i, '');
 
     const plist = `<?xml version="1.0" encoding="UTF-8"?>
@@ -29,6 +30,18 @@ export async function onRequest(context) {
           <string>software-package</string>
           <key>url</key>
           <string>${ipaUrl}</string>
+        </dict>
+        <dict>
+          <key>kind</key>
+          <string>display-image</string>
+          <key>url</key>
+          <string>${origin}/icon57.png</string>
+        </dict>
+        <dict>
+          <key>kind</key>
+          <string>full-size-image</string>
+          <key>url</key>
+          <string>${origin}/icon512.png</string>
         </dict>
       </array>
       <key>metadata</key>
